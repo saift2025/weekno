@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week Number</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f9f7f2;
+      --text: #1a1917;
+      --muted: #888780;
+      --faint: #ccc9c0;
+      --accent: #1a1917;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161513;
+        --text: #f0ede6;
+        --muted: #6e6d69;
+        --faint: #333230;
+        --accent: #f0ede6;
+      }
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 520px;
+      padding: 3rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Corner year */
+    .corner-year {
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Top ticker */
+    .ticker {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+    }
+
+    /* Week section */
+    .week-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .week-label {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .week-number {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(100px, 22vw, 160px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+      letter-spacing: -0.04em;
+      position: relative;
+      user-select: none;
+    }
+
+    .week-number::before {
+      content: attr(data-num);
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      color: var(--faint);
+      z-index: -1;
+      font-size: clamp(100px, 22vw, 160px);
+    }
+
+    /* Divider */
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--faint);
+      margin: 0 auto 2.5rem;
+    }
+
+    /* Date section */
+    .date-section {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .day-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.01em;
+      margin-bottom: 0.5rem;
+    }
+
+    .full-date {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 2px;
+      background: var(--faint);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Background decoration */
+    .bg-deco {
+      position: fixed;
+      bottom: -80px;
+      left: -80px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      border: 1px solid var(--faint);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-deco2 {
+      position: fixed;
+      top: -60px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 1px solid var(--faint);
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-deco"></div>
+  <div class="bg-deco2"></div>
+
+  <span class="corner-year" id="corner-year"></span>
+
+  <main class="page">
+    <div class="ticker" id="ticker">—</div>
+
+    <div class="week-section">
+      <div class="week-label">Week of the year</div>
+      <div class="week-number" id="week-num" data-num="—">—</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="date-section">
+      <div class="day-name" id="day-name"></div>
+      <div class="full-date" id="full-date"></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-labels">
+        <span>Jan 1</span>
+        <span id="doy-label">Day — of —</span>
+        <span>Dec 31</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="bar-fill"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function getWeekNumber(d) {
+      const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = date.getUTCDay() || 7;
+      date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+      return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getDayOfYear(d) {
+      const start = new Date(d.getFullYear(), 0, 0);
+      return Math.floor((d - start) / 86400000);
+    }
+
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    }
+
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    function render() {
+      const now = new Date();
+      const week = getWeekNumber(now);
+      const doy = getDayOfYear(now);
+      const totalDays = isLeapYear(now.getFullYear()) ? 366 : 365;
+      const pct = Math.round((doy / totalDays) * 100);
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const weekStr = String(week).padStart(2, '0');
+
+      document.getElementById('corner-year').textContent = yyyy;
+      document.getElementById('ticker').textContent = months[now.getMonth()] + ' ' + now.getDate() + ', ' + yyyy;
+      document.getElementById('week-num').textContent = weekStr;
+      document.getElementById('week-num').setAttribute('data-num', weekStr);
+      document.getElementById('day-name').textContent = days[now.getDay()];
+      document.getElementById('full-date').textContent = dd + ' · ' + mm + ' · ' + yyyy;
+      document.getElementById('doy-label').textContent = 'Day ' + doy + ' of ' + totalDays;
+
+      setTimeout(() => {
+        document.getElementById('bar-fill').style.width = pct + '%';
+      }, 200);
+    }
+
+    render();
+  </script>
+</body>
+</html>
